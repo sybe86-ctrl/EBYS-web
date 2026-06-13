@@ -67,6 +67,9 @@
 
   async function loadDashboardData() {
     try {
+      if (isOnlineWebApp() && !onlineAuthorization && !askForOnlineLogin()) {
+        throw new Error('EBYS-login geannuleerd');
+      }
       let response = await fetchDashboardData();
       if (response.status === 401 && isOnlineWebApp() && askForOnlineLogin()) {
         response = await fetchDashboardData();
