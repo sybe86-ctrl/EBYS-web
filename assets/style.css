@@ -1,0 +1,584 @@
+/* Energiedashboard — donker default */
+:root {
+  /* Coolblue-geinspireerde kleuren, premium uitvoering */
+  --c-stroom: #4ea1ff;
+  --c-stroom-soft: rgba(78, 161, 255, 0.15);
+  --c-terug: #5dd47a;
+  --c-terug-soft: rgba(93, 212, 122, 0.15);
+  --c-gas: #ff9c40;
+  --c-gas-soft: rgba(255, 156, 64, 0.15);
+  --c-kosten: #c084fc;
+  --c-kosten-soft: rgba(192, 132, 252, 0.15);
+
+  /* Donkere modus (default) */
+  --bg-0: #0b0d12;
+  --bg-1: #11141b;
+  --bg-2: #1a1e28;
+  --bg-3: #242936;
+  --fg-0: #f1f3f8;
+  --fg-1: #c2c8d4;
+  --fg-2: #7d8696;
+  --border: rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.55);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
+
+[data-theme='light'] {
+  --bg-0: #f7f8fb;
+  --bg-1: #ffffff;
+  --bg-2: #f1f3f8;
+  --bg-3: #e6e9f1;
+  --fg-0: #0b0d12;
+  --fg-1: #3d4250;
+  --fg-2: #6b7280;
+  --border: rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg-0);
+  color: var(--fg-0);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layout */
+.app {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--bg-1);
+  border-right: 1px solid var(--border);
+  padding: var(--space-4) var(--space-3);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-1);
+}
+.brand-sub {
+  color: var(--fg-2);
+  font-size: 12px;
+  margin-bottom: var(--space-5);
+}
+.nav { display: flex; flex-direction: column; gap: var(--space-1); }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-1);
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+  transition: background 0.15s, color 0.15s;
+  user-select: none;
+}
+.nav-item:hover { background: var(--bg-2); color: var(--fg-0); }
+.nav-item.active {
+  background: linear-gradient(135deg, var(--c-stroom-soft), var(--c-kosten-soft));
+  color: var(--fg-0);
+}
+.nav-icon { font-size: 16px; opacity: 0.85; }
+
+.content {
+  padding: var(--space-5) var(--space-6);
+  max-width: 1400px;
+}
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: var(--space-5);
+  gap: var(--space-4);
+}
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px 0;
+}
+.page-subtitle { color: var(--fg-2); margin: 0; font-size: 14px; }
+
+.toolbar { display: flex; gap: var(--space-2); align-items: center; }
+.btn {
+  background: var(--bg-2);
+  color: var(--fg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn:hover { background: var(--bg-3); }
+.btn.toggle-active { border-color: var(--c-stroom); color: var(--fg-0); }
+
+/* KPI tegels */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.kpi {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.kpi::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft, transparent);
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+.kpi > * { position: relative; z-index: 1; }
+
+.kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-2);
+}
+.kpi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, var(--fg-2));
+}
+.kpi-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.kpi-unit { font-size: 16px; color: var(--fg-2); margin-left: 4px; font-weight: 500; }
+.kpi-delta {
+  margin-top: var(--space-2);
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.kpi-delta.up { color: #ff7a8a; }
+.kpi-delta.down { color: var(--c-terug); }
+.kpi-delta.flat { color: var(--fg-2); }
+.kpi-spark {
+  margin-top: var(--space-3);
+  height: 48px;
+}
+.kpi.in-progress::after {
+  content: 'lopende maand';
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--fg-2);
+  background: var(--bg-3);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+/* Cards */
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  margin-bottom: var(--space-3);
+}
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  margin: 0 0 var(--space-3) 0;
+}
+.card-sub { color: var(--fg-2); font-size: 13px; margin-bottom: var(--space-3); }
+
+.chart { width: 100%; height: 360px; }
+.chart-tall { height: 480px; }
+
+/* Banner saldering */
+.banner {
+  background: linear-gradient(135deg, var(--c-terug-soft), var(--c-stroom-soft));
+  border: 1px solid var(--c-terug);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.banner-icon { font-size: 24px; }
+.banner-text { flex: 1; }
+.banner-title { font-weight: 600; }
+.banner-sub { color: var(--fg-1); font-size: 13px; }
+
+/* Saldering-banner (kosten-pagina) */
+.saldering-banner {
+  background: linear-gradient(135deg, rgba(93,212,122,0.08), rgba(78,161,255,0.08));
+  border: 1px solid rgba(93,212,122,0.35);
+  cursor: default;
+}
+.saldering-inner {
+  display: flex; align-items: center; gap: var(--space-3);
+}
+.saldering-icon { font-size: 28px; flex-shrink: 0; }
+.saldering-title { font-weight: 700; font-size: 16px; color: var(--fg-0); }
+.saldering-sub { font-size: 13px; color: var(--fg-1); margin-top: 2px; }
+.saldering-datum {
+  margin-left: auto; font-size: 22px; font-weight: 700;
+  color: var(--c-terug); flex-shrink: 0; white-space: nowrap;
+}
+
+/* Kosten tabel */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+.data-table th {
+  text-align: left; padding: 6px 12px; color: var(--fg-2);
+  font-weight: 600; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.data-table th.num, .data-table td.num { text-align: right; }
+.data-table td {
+  padding: 6px 12px; border-bottom: 1px solid var(--border);
+  color: var(--fg-1);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg-2); }
+.data-table td.jaar-label { font-weight: 600; color: var(--fg-0); }
+.badge {
+  display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px;
+  border-radius: 99px; vertical-align: middle;
+}
+.badge-factuur   { background: rgba(78,161,255,0.18); color: #7dc4ff; }
+.badge-coolblue  { background: rgba(93,212,122,0.18); color: #5dd47a; }
+.badge-schatting { background: rgba(125,134,150,0.18); color: var(--fg-2); }
+
+/* Card-header-row */
+.card-header-row {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3);
+}
+.kosten-legende {
+  display: flex; gap: var(--space-3); align-items: center; font-size: 12px; color: var(--fg-2);
+}
+.leg-item { display: flex; align-items: center; gap: 5px; }
+.leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+
+/* 2-koloms kaarten layout */
+.cards-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+@media (max-width: 900px) {
+  .cards-2col { grid-template-columns: 1fr; }
+}
+
+/* Jaar-op-jaar Coolblue-stijl blokken */
+#joj-blokken-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: var(--space-4);
+}
+.joj-jaar-blok {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.joj-jaar-titel {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--fg-0);
+  margin: 0;
+}
+.joj-jaar-totaal {
+  font-size: 13px;
+  color: var(--fg-2);
+  margin-bottom: var(--space-2);
+}
+.joj-jaar-totaal b { color: var(--fg-0); font-weight: 600; }
+.joj-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--space-3);
+  align-items: end;
+  height: 220px;
+  padding-top: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.joj-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.joj-bar-waarde {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fg-0);
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+.joj-bar-waarde.negatief { color: var(--c-terug); }
+.joj-bar {
+  width: 100%;
+  max-width: 64px;
+  border-radius: 6px 6px 0 0;
+  transition: opacity 0.2s;
+  position: relative;
+}
+.joj-bar.negatief {
+  border-radius: 0 0 6px 6px;
+}
+.joj-bar:hover { opacity: 0.85; }
+.joj-bar-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fg-2);
+  text-align: center;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid transparent;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.joj-bar-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.joj-jaar-blok.lopend .joj-jaar-titel::after {
+  content: ' (lopend)';
+  font-size: 11px;
+  color: var(--fg-2);
+  font-weight: 500;
+}
+.joj-eenheid-toggle .btn { font-size: 12px; }
+.btn.toggle-active {
+  background: var(--accent, var(--c-stroom));
+  color: var(--bg-0);
+  border-color: var(--accent, var(--c-stroom));
+}
+
+/* Kosten-pagina Coolblue-stijl detail */
+.kosten-jaar-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.kosten-jaar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.kosten-jaar-jaartal {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--fg-0);
+  margin: 0;
+}
+.kosten-jaar-totaal {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--c-kosten);
+}
+.kosten-posten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+  height: 280px;
+  position: relative;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.kosten-post {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.kosten-post-bedrag {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--fg-0);
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+.kosten-post-bedrag.negatief { color: var(--c-terug); }
+.kosten-post-bar {
+  width: 100%;
+  max-width: 96px;
+  border-radius: 8px 8px 0 0;
+  min-height: 8px;
+  position: relative;
+}
+.kosten-post-bar.negatief { border-radius: 0 0 8px 8px; }
+.kosten-post-label {
+  font-size: 12px;
+  color: var(--fg-1);
+  text-align: center;
+  margin-top: 6px;
+  font-weight: 500;
+}
+.kosten-post-sublabel {
+  font-size: 10px;
+  color: var(--fg-2);
+  text-align: center;
+}
+.kosten-verklaring {
+  background: rgba(255, 156, 64, 0.08);
+  border-left: 3px solid var(--c-gas);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--fg-1);
+  line-height: 1.5;
+}
+.kosten-verklaring b { color: var(--fg-0); }
+.kosten-factuurlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--c-stroom);
+  text-decoration: none;
+  padding: 8px 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+}
+.kosten-factuurlink:hover { background: var(--bg-3); }
+.kosten-factuurlink::before {
+  content: '📄';
+  font-size: 16px;
+}
+
+.data-table tr.heeft-factuur { cursor: pointer; }
+.data-table tr.heeft-factuur:hover td { background: var(--bg-2); }
+.data-table .pdf-icon {
+  display: inline-block;
+  margin-left: 6px;
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+.kosten-jaar-knoppen { flex-wrap: wrap; }
+.kosten-jaar-knoppen .btn { font-size: 13px; padding: 6px 12px; }
+
+/* Code inline */
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--fg-1);
+}
+
+/* Pagina-toggle */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease-out; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Footer / metadata */
+.meta-strip {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 12px;
+  color: var(--fg-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-0); }
+::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--fg-2); }
+
+/* Print-vriendelijk (voor periode-rapporten later) */
+@media print {
+  .sidebar, .toolbar { display: none; }
+  .app { grid-template-columns: 1fr; }
+  body { background: white; color: black; }
+}

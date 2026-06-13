@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Energiedashboard</title>
+  <link rel="stylesheet" href="assets/style.css?v=20260526-fix2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <script src="vendor/echarts.min.js"></script>
+</head>
+<body>
+  <script type="application/json" id="data"></script>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">Energiedashboard</div>
+      <div class="brand-sub">Energiedashboard</div>
+      <nav class="nav">
+        <div class="nav-item" data-page="page-overzicht"><span class="nav-icon">▦</span> Overzicht</div>
+        <div class="nav-item" data-page="page-jaaropjaar"><span class="nav-icon">📊</span> Jaar-op-jaar</div>
+        <div class="nav-item" data-page="page-kosten"><span class="nav-icon">€</span> Kosten &amp; prognose</div>
+        <div class="nav-item" data-page="page-weer"><span class="nav-icon">☀</span> Weer-gecorrigeerd</div>
+        <div class="nav-item" data-page="page-logboek"><span class="nav-icon">✎</span> Logboek</div>
+        <div class="nav-item" data-page="page-rapport"><span class="nav-icon">⎙</span> Periode-rapport</div>
+      </nav>
+      <div style="margin-top: auto; padding-top: 24px; font-size: 11px; color: var(--fg-2); padding: 24px 12px 0;">
+        <div id="build-time"></div>
+        <div id="schema-versie" style="margin-top: 2px;"></div>
+      </div>
+    </aside>
+
+    <main class="content">
+
+      <!-- ══════════════ PAGINA 1 — OVERZICHT ══════════════ -->
+      <section class="page active" id="page-overzicht">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Overzicht</h1>
+            <p class="page-subtitle">Verwacht eindstand <span id="overzicht-periode">…</span></p>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="btn-update" title="Ververs data via lokale server">↻ Update</button>
+            <button class="btn" id="theme-toggle" title="Wissel licht/donker">◐ Thema</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <!-- Stroom -->
+          <div class="kpi" id="kpi-stroom" style="--accent:var(--c-stroom);--accent-soft:var(--c-stroom-soft);">
+            <div class="kpi-label"><span class="kpi-dot"></span> Stroom van net</div>
+            <div><span class="kpi-value" id="">…</span><span class="kpi-unit"></span></div>
+            <div class="kpi-sub" style="font-size:12px;color:var(--fg-2);margin-top:2px;"></div>
+            <div class="kpi-delta"></div>
+            <div class="kpi-spark" id="spark-kpi-stroom"></div>
+          </div>
+          <!-- Teruglevering -->
+          <div class="kpi" id="kpi-terug" style="--accent:var(--c-terug);--accent-soft:var(--c-terug-soft);">
+            <div class="kpi-label"><span class="kpi-dot"></span> Teruglevering</div>
+            <div><span class="kpi-value">…</span><span class="kpi-unit"></span></div>
+            <div class="kpi-sub" style="font-size:12px;color:var(--fg-2);margin-top:2px;"></div>
+            <div class="kpi-delta"></div>
+            <div class="kpi-spark" id="spark-kpi-terug"></div>
+          </div>
+          <!-- Gas -->
+          <div class="kpi" id="kpi-gas" style="--accent:var(--c-gas);--accent-soft:var(--c-gas-soft);">
+            <div class="kpi-label"><span class="kpi-dot"></span> Gas</div>
+            <div><span class="kpi-value">…</span><span class="kpi-unit"></span></div>
+            <div class="kpi-sub" style="font-size:12px;color:var(--fg-2);margin-top:2px;"></div>
+            <div class="kpi-delta"></div>
+            <div class="kpi-spark" id="spark-kpi-gas"></div>
+          </div>
+          <!-- Kosten -->
+          <div class="kpi" id="kpi-kosten" style="--accent:var(--c-kosten);--accent-soft:var(--c-kosten-soft);">
+            <div class="kpi-label"><span class="kpi-dot"></span> Kosten</div>
+            <div><span class="kpi-value">…</span><span class="kpi-unit"></span></div>
+            <div class="kpi-sub" style="font-size:12px;color:var(--fg-2);margin-top:2px;"></div>
+            <div class="kpi-delta"></div>
+            <div class="kpi-spark" id="spark-kpi-kosten"></div>
+          </div>
+        </div>
+
+        <div class="cards-2col">
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="card-title">Stroom van net</h2>
+              <div class="serie-toggle">
+                <span class="serie-toggle-label" id="mv-huidig-jaar">…</span>
+                <span class="serie-toggle-vorig">vs <span id="mv-vorig-jaar">…</span></span>
+              </div>
+            </div>
+            <div class="chart" id="chart-mv-stroom" style="height:240px"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Teruglevering</h2>
+            <div class="chart" id="chart-mv-terug" style="height:240px"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Gas</h2>
+            <div class="chart" id="chart-mv-gas" style="height:240px"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Kosten</h2>
+            <div class="chart" id="chart-mv-kosten" style="height:240px"></div>
+          </div>
+        </div>
+
+        <div class="meta-strip">
+          <span>Bron: slimmemeterportal.nl</span>
+          <span>•</span>
+          <span>Weer: KNMI Rotterdam (344)</span>
+          <span>•</span>
+          <span>Tarieven: huidig energiecontract · historische jaren = aanname</span>
+        </div>
+      </section>
+
+      <!-- ══════════════ PAGINA 2 — JAAR-OP-JAAR ══════════════ -->
+      <section class="page" id="page-jaaropjaar">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Jaar-op-jaar</h1>
+            <p class="page-subtitle">Coolblue-stijl: per jaar de losse posten (stroom, gas, teruglevering)</p>
+          </div>
+        </div>
+
+        <!-- Toggle: kWh / m³ / € -->
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Eenheid</h2>
+            <div class="toolbar joj-eenheid-toggle">
+              <button class="btn toggle-active" data-eenheid="energie">Verbruik (kWh / m³)</button>
+              <button class="btn" data-eenheid="kosten">Kosten (€)</button>
+            </div>
+          </div>
+          <p class="card-sub" id="joj-eenheid-uitleg">Werkelijk verbruik per jaar — vergelijkbaar tussen jaren met saldering.</p>
+        </div>
+
+        <!-- Per-jaar Coolblue-stijl bar groep -->
+        <div class="card">
+          <div id="joj-blokken-container"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════ KOSTEN & PROGNOSE ══════════════ -->
+      <section class="page" id="page-kosten">
+        <div class="page-header"><div>
+          <h1 class="page-title">Kosten &amp; prognose</h1>
+          <p class="page-subtitle">Werkelijke kosten o.b.v. jaarrekeningen Pure Energie + Coolblue-contract</p>
+        </div></div>
+
+        <!-- Saldering banner -->
+        <div class="card saldering-banner" id="saldering-banner" style="display:none">
+          <div class="saldering-inner">
+            <div class="saldering-icon">⚡</div>
+            <div>
+              <div class="saldering-title">Saldering eindigt over <span id="saldering-dagen">?</span> dagen</div>
+              <div class="saldering-sub">Vanaf 1 januari 2027 ontvang je terugleververgoeding i.p.v. salderen.
+                Maximaliseer zelfconsumptie vóór die datum.</div>
+            </div>
+            <div class="saldering-datum">1 jan 2027</div>
+          </div>
+        </div>
+
+        <!-- Jaar selector -->
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Kies jaar</h2>
+            <div class="toolbar kosten-jaar-knoppen" id="kosten-jaar-knoppen"></div>
+          </div>
+        </div>
+
+        <!-- Geselecteerd jaar — Coolblue-stijl losse kostenposten -->
+        <div class="card kosten-jaar-detail" id="kosten-jaar-detail"></div>
+
+        <!-- Jaarkosten tabel (klikbaar = open factuur) -->
+        <div class="card">
+          <h2 class="card-title">Alle jaren</h2>
+          <p class="card-sub">Klik op een rij met factuur-icoon om de PDF te openen.</p>
+          <div class="table-wrap">
+            <table class="data-table" id="kosten-jaar-tabel">
+              <thead>
+                <tr>
+                  <th>Jaar</th>
+                  <th class="num">Stroom (kWh)</th>
+                  <th class="num">Teruglevering (kWh)</th>
+                  <th class="num">Gas (m³)</th>
+                  <th class="num">Totaal (€)</th>
+                  <th>Bron</th>
+                </tr>
+              </thead>
+              <tbody id="kosten-jaar-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ WEER-GECORRIGEERD ══════════════ -->
+      <section class="page" id="page-weer">
+        <div class="page-header"><div>
+          <h1 class="page-title">Weer-gecorrigeerd</h1>
+          <p class="page-subtitle">Eerlijk vergelijken tussen koude en warme jaren · HDD18 regressie · KNMI Rotterdam (344)</p>
+        </div></div>
+
+        <!-- Model-info banner -->
+        <div class="card" id="weer-model-info" style="font-size:13px;color:var(--fg-2)"></div>
+
+        <!-- Jaaroverzicht: werkelijk vs genormaliseerd -->
+        <div class="card">
+          <h2 class="card-title">Jaarverbruik — werkelijk vs weergenormaliseerd</h2>
+          <p class="card-sub">Genormaliseerd = wat het verbruik zou zijn bij het langjarig gemiddelde weer voor die maand.</p>
+          <div class="table-wrap">
+            <table class="data-table" id="weer-jaar-tabel">
+              <thead><tr>
+                <th>Jaar</th>
+                <th class="num">HDD18</th>
+                <th class="num">Gas werk. (m³)</th>
+                <th class="num">Gas gen. (m³)</th>
+                <th class="num">Δ gas</th>
+                <th class="num">Stroom werk. (kWh)</th>
+                <th class="num">Stroom gen. (kWh)</th>
+                <th class="num">Δ stroom</th>
+              </tr></thead>
+              <tbody id="weer-jaar-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Scatter + jaar-bar -->
+        <div class="cards-2col">
+          <div class="card">
+            <h2 class="card-title">Gas vs HDD18</h2>
+            <p class="card-sub">Per maand — regressielijn toont hoe sterk het verband is</p>
+            <div id="chart-gas-hdd" style="height:300px"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Teruglevering vs zonnestraling</h2>
+            <p class="card-sub">Globale straling Q (J/cm²) verklaart zonnepaneelopbrengst</p>
+            <div id="chart-terug-q" style="height:300px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Genormaliseerd gasverbruik per jaar</h2>
+          <p class="card-sub">Wat zou het verbruik zijn bij het langjarig gemiddeld weer?</p>
+          <div id="chart-gas-genorm" style="height:280px"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════ LOGBOEK ══════════════ -->
+      <section class="page" id="page-logboek">
+        <div class="page-header"><div>
+          <h1 class="page-title">Logboek</h1>
+          <p class="page-subtitle">Bijzonderheden uit Opmerkingen gebruik.xlsx · update via update.bat</p>
+        </div></div>
+
+        <div class="card" id="logboek-leeg" style="display:none">
+          <p style="color:var(--fg-2)">Geen logboek-items gevonden. Voeg datums toe aan Opmerkingen gebruik.xlsx en run update.bat.</p>
+        </div>
+
+        <!-- Tijdlijn / gantt -->
+        <div class="card" id="logboek-tijdlijn-card">
+          <h2 class="card-title">Tijdlijn</h2>
+          <div id="chart-logboek-tijdlijn" style="height:200px"></div>
+        </div>
+
+        <!-- Tabel -->
+        <div class="card">
+          <h2 class="card-title">Alle items</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr>
+                <th>Van</th><th>Tot</th><th>Label</th><th>Opmerking</th>
+              </tr></thead>
+              <tbody id="logboek-tbody"></tbody>
+            </table>
+          </div>
+          <p class="card-sub" style="margin-top:var(--space-3)">
+            Bewerk in <b>Opmerkingen gebruik.xlsx</b> en run <code>update.bat</code> om te vernieuwen.
+          </p>
+        </div>
+      </section>
+
+      <section class="page" id="page-rapport">
+        <div class="page-header"><div>
+          <h1 class="page-title">Periode-rapport</h1>
+          <p class="page-subtitle">Dag · week · maand · kwartaal · jaar</p>
+        </div></div>
+        <div class="card"><p style="color:var(--fg-2);">Komt in slice 5.</p></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="assets/app.js?v=20260526-fix2"></script>
+</body>
+</html>
