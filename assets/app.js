@@ -11,7 +11,8 @@
   let onlineAuthorization = sessionStorage.getItem('ebys-authorization') || '';
 
   function isOnlineWebApp() {
-    return location.hostname === 'sybe86-ctrl.github.io'
+    return location.hostname === 'energie.ebys.nl'
+      || location.hostname === 'sybe86-ctrl.github.io'
       || (
         location.hostname.endsWith('.supabase.co')
         && !location.pathname.includes('/functions/v1/')
